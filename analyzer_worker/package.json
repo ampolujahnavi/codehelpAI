@@ -1,0 +1,11 @@
+{
+  "name": "codeguard-analyzer-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated static-analysis worker dependencies and configs for CodeGuard AI",
+  "dependencies": {
+    "eslint": "^9.18.0",
+    "@eslint/js": "^9.18.0",
+    "globals": "^15.14.0"
+  }
+}

@@ -1,0 +1,23 @@
+[MAIN]
+persistent=no
+jobs=1
+ignore-patterns=
+
+[REPORTS]
+output-format=json2
+reports=no
+score=no
+
+[MESSAGES CONTROL]
+# Keep all standard quality, bug, naming, and maintainability checks enabled.
+disable=raw-checker-failed,bad-inline-option,locally-disabled,file-ignored,suppressed-message,useless-suppression,deprecated-pragma,use-symbolic-message-instead
+
+[FORMAT]
+max-line-length=100
+
+[DESIGN]
+max-args=6
+max-locals=15
+max-returns=6
+max-branches=12
+max-statements=50

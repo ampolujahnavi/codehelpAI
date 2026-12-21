@@ -1,0 +1,111 @@
+rules:
+  - id: codeguard.js.security.eval-usage
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Avoid using eval() as it executes arbitrary strings as code and introduces severe XSS/RCE risks.
+    metadata:
+      category: security
+      cwe: "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"
+      fix: "Replace eval() with safe parsing such as JSON.parse() or structured lookup maps."
+    pattern: eval(...)
+
+  - id: codeguard.js.security.new-function
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Dynamic Function() constructor evaluates strings as JavaScript code, similar to eval().
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      fix: "Use standard function declarations or arrow functions instead of new Function()."
+    pattern: new Function(...)
+
+  - id: codeguard.js.security.innerhtml-xss
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Assigning directly to innerHTML can introduce Cross-Site Scripting (XSS) if the value contains untrusted input.
+    metadata:
+      category: security
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation"
+      fix: "Use textContent or innerText for plain text, or sanitize HTML with DOMPurify before rendering."
+    pattern: $EL.innerHTML = $VAL
+
+  - id: codeguard.js.security.document-write
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: document.write() can enable DOM-based XSS and degrades page parsing performance.
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      fix: "Use DOM manipulation APIs like document.createElement() and element.textContent."
+    pattern: document.write(...)
+
+  - id: codeguard.js.security.child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: child_process.exec() invokes a shell and is vulnerable to OS command injection if arguments are untrusted.
+    metadata:
+      category: security
+      cwe: "CWE-78: OS Command Injection"
+      fix: "Use execFile() or spawn() with shell: false and pass arguments as an array."
+    patterns:
+      - pattern-either:
+          - pattern: exec($CMD, ...)
+          - pattern: child_process.exec($CMD, ...)
+
+  - id: codeguard.js.security.hardcoded-secret
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Possible hardcoded secret or API key detected in source code.
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      fix: "Move secrets and API keys into environment variables (process.env) or a secrets manager."
+    patterns:
+      - pattern-either:
+          - pattern: const $KEY = "..."
+          - pattern: let $KEY = "..."
+          - pattern: var $KEY = "..."
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*(secret|password|passwd|api_key|apikey|token|private_key).*
+
+  - id: codeguard.js.security.weak-crypto-hash
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Weak cryptographic hash algorithm ($ALG) detected. MD5 and SHA-1 are vulnerable to collision attacks.
+    metadata:
+      category: security
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      fix: "Use SHA-256 or SHA-512 for hashing, and bcrypt/argon2/scrypt for password hashing."
+    patterns:
+      - pattern: crypto.createHash("$ALG")
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(md5|sha1)$
+
+  - id: codeguard.js.security.sql-concat
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Potential SQL injection via string concatenation or template interpolation in query call.
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+      fix: "Use parameterized queries / prepared statements with placeholder bindings."
+    pattern-either:
+      - pattern: $DB.query("..." + $VAR, ...)
+      - pattern: $DB.query(`...${$VAR}...`, ...)
+      - pattern: $DB.execute("..." + $VAR, ...)
+      - pattern: $DB.execute(`...${$VAR}...`, ...)
+
+  - id: codeguard.js.quality.empty-catch
+    languages: [javascript, typescript]
+    severity: INFO
+    message: Empty catch block silently swallows exceptions, hiding runtime failures.
+    metadata:
+      category: best-practice
+      fix: "Log the error, handle the failure state explicitly, or rethrow the exception."
+    pattern: |
+      try {
+        ...
+      } catch ($E) {
+      }

@@ -1,0 +1,103 @@
+rules:
+  - id: codeguard.c.security.gets-buffer-overflow
+    languages: [c]
+    severity: ERROR
+    message: gets() performs no bounds checking and always causes buffer overflow vulnerabilities. It was removed in C11.
+    metadata:
+      category: security
+      cwe: "CWE-120: Buffer Copy without Checking Size of Input"
+      fix: "Replace gets(buf) with fgets(buf, sizeof(buf), stdin)."
+    pattern: gets(...)
+
+  - id: codeguard.c.security.strcpy-buffer-overflow
+    languages: [c]
+    severity: WARNING
+    message: strcpy() does not check destination buffer bounds and can cause stack/heap buffer overflows.
+    metadata:
+      category: security
+      cwe: "CWE-120"
+      fix: "Use bounded alternatives like snprintf() or strncpy() with explicit null termination."
+    pattern: strcpy($DST, $SRC)
+
+  - id: codeguard.c.security.strcat-buffer-overflow
+    languages: [c]
+    severity: WARNING
+    message: strcat() does not verify remaining destination buffer space and can overflow buffers.
+    metadata:
+      category: security
+      cwe: "CWE-120"
+      fix: "Use strncat() with remaining buffer size calculation or snprintf()."
+    pattern: strcat($DST, $SRC)
+
+  - id: codeguard.c.security.sprintf-buffer-overflow
+    languages: [c]
+    severity: WARNING
+    message: sprintf() writes without length limits and risks buffer overflow.
+    metadata:
+      category: security
+      cwe: "CWE-120"
+      fix: "Replace sprintf(buf, ...) with snprintf(buf, sizeof(buf), ...)."
+    pattern: sprintf($BUF, ...)
+
+  - id: codeguard.c.security.format-string
+    languages: [c]
+    severity: ERROR
+    message: Passing a non-literal variable directly as the format string to printf/fprintf risks format string attacks.
+    metadata:
+      category: security
+      cwe: "CWE-134: Use of Externally-Controlled Format String"
+      fix: "Pass a constant format specifier, e.g., printf(\"%s\", user_str)."
+    pattern-either:
+      - pattern: printf($ARG)
+      - pattern: fprintf($STREAM, $ARG)
+      - pattern: syslog($PRIO, $ARG)
+
+  - id: codeguard.c.security.command-injection
+    languages: [c]
+    severity: ERROR
+    message: system() and popen() invoke a shell interpreter and are susceptible to OS command injection.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      fix: "Avoid shell commands or use execve()/execvp() with sanitized argument arrays."
+    pattern-either:
+      - pattern: system(...)
+      - pattern: popen(...)
+
+  - id: codeguard.c.security.scanf-unbounded-string
+    languages: [c]
+    severity: WARNING
+    message: scanf() with unbounded %s can overflow the destination buffer.
+    metadata:
+      category: security
+      cwe: "CWE-120"
+      fix: "Specify a maximum field width (e.g., %63s) or use fgets()."
+    patterns:
+      - pattern: scanf($FMT, ...)
+      - metavariable-regex:
+          metavariable: $FMT
+          regex: ".*%s.*"
+
+  - id: codeguard.c.security.insecure-rand
+    languages: [c]
+    severity: INFO
+    message: rand() is predictable and unsuitable for security tokens, keys, or cryptographic purposes.
+    metadata:
+      category: security
+      cwe: "CWE-338"
+      fix: "Use a CSPRNG (e.g., /dev/urandom, getrandom(), or BCryptGenRandom) for security values."
+    pattern: rand()
+
+  - id: codeguard.c.quality.hardcoded-secret
+    languages: [c]
+    severity: WARNING
+    message: Possible hardcoded password or secret string literal detected.
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      fix: "Read credentials from environment variables or secure configuration files outside source code."
+    patterns:
+      - pattern: char *$VAR = "...";
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|passwd|secret|token|api_key).*

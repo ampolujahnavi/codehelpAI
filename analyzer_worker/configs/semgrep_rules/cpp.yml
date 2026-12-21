@@ -1,0 +1,85 @@
+rules:
+  - id: codeguard.cpp.security.gets-buffer-overflow
+    languages: [cpp]
+    severity: ERROR
+    message: gets() has no bounds checking and causes critical buffer overflows.
+    metadata:
+      category: security
+      cwe: "CWE-120"
+      fix: "Use std::getline(std::cin, str) with std::string instead of fixed char buffers and gets()."
+    pattern: gets(...)
+
+  - id: codeguard.cpp.security.unsafe-c-string-copy
+    languages: [cpp]
+    severity: WARNING
+    message: Unbounded C-style string function ($FUNC) can cause buffer overflows in C++.
+    metadata:
+      category: security
+      cwe: "CWE-120"
+      fix: "Use std::string operations or bounded alternatives such as snprintf()."
+    pattern-either:
+      - pattern: strcpy($DST, $SRC)
+      - pattern: strcat($DST, $SRC)
+      - pattern: sprintf($DST, ...)
+
+  - id: codeguard.cpp.security.format-string
+    languages: [cpp]
+    severity: ERROR
+    message: Non-literal format string passed to printf/fprintf can lead to arbitrary memory read/write.
+    metadata:
+      category: security
+      cwe: "CWE-134"
+      fix: "Use std::cout or a constant format string like printf(\"%s\", msg)."
+    pattern-either:
+      - pattern: printf($ARG)
+      - pattern: fprintf($STREAM, $ARG)
+
+  - id: codeguard.cpp.security.command-injection
+    languages: [cpp]
+    severity: ERROR
+    message: system() or popen() spawns a shell and risks OS command injection.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      fix: "Avoid shell execution; use platform-native process APIs with explicit argument lists."
+    pattern-either:
+      - pattern: system(...)
+      - pattern: popen(...)
+
+  - id: codeguard.cpp.security.insecure-rand
+    languages: [cpp]
+    severity: INFO
+    message: std::rand()/rand() uses a weak PRNG and is not suitable for cryptographic or token generation.
+    metadata:
+      category: security
+      cwe: "CWE-338"
+      fix: "Use std::random_device / <random> distributions or an OS CSPRNG for security-sensitive values."
+    pattern-either:
+      - pattern: rand()
+      - pattern: std::rand()
+
+  - id: codeguard.cpp.security.hardcoded-secret
+    languages: [cpp]
+    severity: WARNING
+    message: Possible hardcoded password, key, or secret detected.
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      fix: "Supply secrets via environment variables or a secure secret store."
+    patterns:
+      - pattern-either:
+          - pattern: std::string $VAR = "...";
+          - pattern: const char *$VAR = "...";
+          - pattern: char *$VAR = "...";
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|passwd|secret|token|api_key).*
+
+  - id: codeguard.cpp.quality.using-namespace-std
+    languages: [cpp]
+    severity: INFO
+    message: Avoid 'using namespace std;' in headers or large scopes as it pollutes the global namespace and can cause name collisions.
+    metadata:
+      category: best-practice
+      fix: "Qualify standard library symbols explicitly with std:: (e.g., std::cout, std::string)."
+    pattern: using namespace std;

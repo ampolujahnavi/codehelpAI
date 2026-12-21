@@ -1,0 +1,4 @@
+# CodeGuard AI - Pinned Bandit Configuration
+# Ensures uploaded source files cannot supply untrusted bandit configs.
+skips: []
+tests: []

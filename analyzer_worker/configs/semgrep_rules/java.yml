@@ -1,0 +1,105 @@
+rules:
+  - id: codeguard.java.security.sql-injection
+    languages: [java]
+    severity: ERROR
+    message: Potential SQL Injection via string concatenation in SQL execution.
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+      fix: "Use PreparedStatement with parameterized '?' placeholders instead of concatenating variables."
+    pattern-either:
+      - pattern: $STMT.executeQuery($A + $B)
+      - pattern: $STMT.executeUpdate($A + $B)
+      - pattern: $STMT.execute($A + $B)
+
+  - id: codeguard.java.security.command-injection
+    languages: [java]
+    severity: ERROR
+    message: Executing OS commands via Runtime.exec() or ProcessBuilder can lead to command injection if inputs are untrusted.
+    metadata:
+      category: security
+      cwe: "CWE-78: OS Command Injection"
+      fix: "Avoid shell invocation, pass command arguments as an explicit list, and strictly validate all inputs."
+    pattern-either:
+      - pattern: Runtime.getRuntime().exec(...)
+      - pattern: new ProcessBuilder(...)
+
+  - id: codeguard.java.security.insecure-deserialization
+    languages: [java]
+    severity: ERROR
+    message: Deserializing untrusted streams with ObjectInputStream.readObject() can lead to remote code execution.
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      fix: "Use safe data formats like JSON (Jackson/Gson) or apply an ObjectInputFilter allowlist."
+    pattern: (ObjectInputStream $OIS).readObject()
+
+  - id: codeguard.java.security.xxe-documentbuilder
+    languages: [java]
+    severity: WARNING
+    message: DocumentBuilderFactory used without disabling external entities may be vulnerable to XXE attacks.
+    metadata:
+      category: security
+      cwe: "CWE-611: Improper Restriction of XML External Entity Reference"
+      fix: "Disable DOCTYPE declarations and external general/parameter entities on DocumentBuilderFactory."
+    pattern: DocumentBuilderFactory.newInstance()
+
+  - id: codeguard.java.security.weak-hash
+    languages: [java]
+    severity: WARNING
+    message: Weak MessageDigest algorithm ($ALG) detected. MD5 and SHA-1 are cryptographically broken.
+    metadata:
+      category: security
+      cwe: "CWE-327"
+      fix: "Use SHA-256 or SHA-512 for digests, and PBKDF2/Argon2/BCrypt for passwords."
+    patterns:
+      - pattern: MessageDigest.getInstance("$ALG")
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(MD5|SHA-1|SHA1)$
+
+  - id: codeguard.java.security.hardcoded-password
+    languages: [java]
+    severity: WARNING
+    message: Possible hardcoded credential or secret literal detected.
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      fix: "Load credentials from environment variables or a secure vault rather than hardcoding them."
+    patterns:
+      - pattern: String $VAR = "...";
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|passwd|secret|apikey|api_key|token).*
+
+  - id: codeguard.java.security.insecure-random
+    languages: [java]
+    severity: INFO
+    message: java.util.Random is not cryptographically secure. Do not use it for tokens, keys, or passwords.
+    metadata:
+      category: security
+      cwe: "CWE-338"
+      fix: "Use java.security.SecureRandom for security-sensitive randomness."
+    pattern: new Random(...)
+
+  - id: codeguard.java.quality.empty-catch
+    languages: [java]
+    severity: INFO
+    message: Empty catch block silently ignores exceptions.
+    metadata:
+      category: best-practice
+      fix: "Log the exception with context or handle/rethrow it appropriately."
+    pattern: |
+      try {
+        ...
+      } catch ($EX $E) {
+      }
+
+  - id: codeguard.java.quality.print-stack-trace
+    languages: [java]
+    severity: INFO
+    message: Calling printStackTrace() writes raw stack traces to stderr and can leak internal details.
+    metadata:
+      category: best-practice
+      fix: "Use a structured logger (e.g., SLF4J / java.util.logging) instead of printStackTrace()."
+    pattern: $E.printStackTrace();
