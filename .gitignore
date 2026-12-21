@@ -1,0 +1,36 @@
+# Python & Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+backend/.venv/
+backend/staticfiles/
+backend/media/
+*.log
+
+# Environment variables
+.env
+backend/.env
+frontend/.env
+
+# Node & React
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+analyzer_worker/node_modules/
+npm-debug.log*
+
+# Temporary analyzer workspaces
+tmp/
+temp_analysis/
+*.tmp
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
